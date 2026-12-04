@@ -1,0 +1,144 @@
+
+name: Training Batch Management System CI-CD
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Application Testing
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check Website Files
+        run: |
+          test -s website/index.html
+          test -s website/style.css
+          test -s website/script.js
+          echo "All website files are available."
+
+      - name: Validate JavaScript
+        run: |
+          node --check website/script.js
+
+      - name: Validate HTML
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          html = Path("website/index.html").read_text(encoding="utf-8")
+
+          class HTMLCheck(HTMLParser):
+              pass
+
+          parser = HTMLCheck()
+          parser.feed(html)
+          parser.close()
+
+          assert "style.css" in html, "CSS reference missing"
+          assert "script.js" in html, "JavaScript reference missing"
+
+          print("HTML validation successful.")
+          PY
+
+  deploy:
+    name: Deploy to Azure VM
+    runs-on: ubuntu-latest
+    needs: test
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup SSH Agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.AZURE_VM_SSH_KEY }}
+
+      - name: Configure SSH
+        env:
+          VM_HOST: ${{ secrets.AZURE_VM_HOST }}
+          VM_PORT: ${{ secrets.AZURE_VM_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          ssh-keyscan -p "$VM_PORT" -H "$VM_HOST" >> ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Test SSH Connection
+        env:
+          VM_HOST: ${{ secrets.AZURE_VM_HOST }}
+          VM_USERNAME: ${{ secrets.AZURE_VM_USERNAME }}
+          VM_PORT: ${{ secrets.AZURE_VM_PORT }}
+        run: |
+          ssh -p "$VM_PORT" \
+            "$VM_USERNAME@$VM_HOST" \
+            "echo 'Azure VM SSH connection successful'"
+
+      - name: Create Deployment Directory
+        env:
+          VM_HOST: ${{ secrets.AZURE_VM_HOST }}
+          VM_USERNAME: ${{ secrets.AZURE_VM_USERNAME }}
+          VM_PORT: ${{ secrets.AZURE_VM_PORT }}
+        run: |
+          ssh -p "$VM_PORT" "$VM_USERNAME@$VM_HOST" \
+            "mkdir -p /tmp/tbs-deploy"
+
+      - name: Copy Website Files
+        env:
+          VM_HOST: ${{ secrets.AZURE_VM_HOST }}
+          VM_USERNAME: ${{ secrets.AZURE_VM_USERNAME }}
+          VM_PORT: ${{ secrets.AZURE_VM_PORT }}
+        run: |
+          scp -P "$VM_PORT" \
+            website/index.html \
+            website/style.css \
+            website/script.js \
+            "$VM_USERNAME@$VM_HOST:/tmp/tbs-deploy/"
+
+      - name: Deploy Website
+        env:
+          VM_HOST: ${{ secrets.AZURE_VM_HOST }}
+          VM_USERNAME: ${{ secrets.AZURE_VM_USERNAME }}
+          VM_PORT: ${{ secrets.AZURE_VM_PORT }}
+        run: |
+          ssh -p "$VM_PORT" "$VM_USERNAME@$VM_HOST" 'bash -s' <<'REMOTE'
+            set -e
+
+            sudo install -o www-data -g www-data -m 644 \
+              /tmp/tbs-deploy/index.html /var/www/html/index.html
+
+            sudo install -o www-data -g www-data -m 644 \
+              /tmp/tbs-deploy/style.css /var/www/html/style.css
+
+            sudo install -o www-data -g www-data -m 644 \
+              /tmp/tbs-deploy/script.js /var/www/html/script.js
+
+            sudo systemctl restart apache2
+            sudo systemctl restart nginx
+
+            sudo rm -rf /tmp/tbs-deploy
+
+            echo "Website deployment successful!"
+          REMOTE
