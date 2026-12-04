@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trainee Batch Management System  ITTechGenie</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Slideable Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <button class="icon-btn sidebar-toggle-btn" id="open-sidebar-btn" aria-label="Toggle navigation" type="button" title="Toggle Sidebar">&#9776;</button>
+                <button class="icon-btn" id="close-sidebar-btn" aria-label="Collapse navigation" type="button">&times;</button>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="dashboard" type="button" title="Dashboard">
+          <span class="nav-icon" aria-hidden="true">&#9638;</span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="batches" type="button" title="Training Batches">
+          <span class="nav-icon" aria-hidden="true">&#128197;</span>
+          <span class="nav-label">Training Batches</span>
+        </button>
+        <button class="nav-item" data-view="participants" type="button" title="Participants">
+          <span class="nav-icon" aria-hidden="true">&#128101;</span>
+          <span class="nav-label">Participants</span>
+        </button>
+        <button class="nav-item" data-view="attendance" type="button" title="Attendance">
+          <span class="nav-icon" aria-hidden="true">&#9989;</span>
+          <span class="nav-label">Attendance</span>
+        </button>
+        <button class="nav-item" data-view="summaries" type="button" title="Batch Summaries">
+          <span class="nav-icon" aria-hidden="true">&#128202;</span>
+          <span class="nav-label">Batch Summaries</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="storage-badge">
+          <span class="dot-live"></span>
+          <span class="nav-label">Browser Storage Synced</span>
+        </div>
+        <button class="btn btn-ghost btn-sm full-width" id="reset-demo-btn" type="button" title="Reset Demo Data">
+          <span class="nav-label">Reset Demo Data</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Backdrop for Mobile Drawer -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper" id="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-banner">
+          <div class="topbar-slot"></div>
+          <div class="topbar-center-brand">
+            <span class="header-logo" aria-hidden="true">ITG</span>
+            <span class="header-system-title">TRAINEE BATCH MANAGEMENT SYSTEM</span>
+          </div>
+          <div class="topbar-actions">
+            <button class="btn btn-secondary" id="quick-participant-btn" type="button">+ Register Participant</button>
+            <button class="btn btn-primary" id="quick-batch-btn" type="button">+ Create Batch</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Scrollable Page Title & Subtitle -->
+        <div class="page-header-block">
+          <h1 class="page-title" id="page-title">Dashboard</h1>
+          <p class="page-subtitle" id="page-subtitle">Centralized training batches, trainer allocations, and attendance</p>
+        </div>
+
+        <!-- VIEW 1: DASHBOARD -->
+        <section class="view-section active" id="view-dashboard" aria-labelledby="page-title">
+          <!-- 1. 6 Premium KPI Cards -->
+          <div class="kpi-grid">
+            <article class="kpi-card kpi-total">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Batches</span>
+                <span class="kpi-chip" aria-hidden="true">&#128197;</span>
+              </div>
+              <strong class="kpi-value" id="kpi-total-batches">0</strong>
+              <span class="kpi-meta">All scheduled programs</span>
+            </article>
+            <article class="kpi-card kpi-active">
+              <div class="kpi-top">
+                <span class="kpi-label">Active Batches</span>
+                <span class="kpi-chip" aria-hidden="true">&#9679;</span>
+              </div>
+              <strong class="kpi-value" id="kpi-active-batches">0</strong>
+              <span class="kpi-meta">Currently in progress</span>
+            </article>
+            <article class="kpi-card kpi-upcoming">
+              <div class="kpi-top">
+                <span class="kpi-label">Upcoming Batches</span>
+                <span class="kpi-chip" aria-hidden="true">&#9200;</span>
+              </div>
+              <strong class="kpi-value" id="kpi-upcoming-batches">0</strong>
+              <span class="kpi-meta">Scheduled to start</span>
+            </article>
+            <article class="kpi-card kpi-completed">
+              <div class="kpi-top">
+                <span class="kpi-label">Completed Batches</span>
+                <span class="kpi-chip" aria-hidden="true">&#10003;</span>
+              </div>
+              <strong class="kpi-value" id="kpi-completed-batches">0</strong>
+              <span class="kpi-meta">Finished programs</span>
+            </article>
+            
+            <article class="kpi-card kpi-attendance">
+              <div class="kpi-top">
+                <span class="kpi-label">Overall Attendance</span>
+                <span class="kpi-chip" aria-hidden="true">&#9685;</span>
+              </div>
+              <strong class="kpi-value" id="kpi-avg-attendance">0%</strong>
+              <span class="kpi-meta">Across logged sessions</span>
+            </article>
+          </div>
+
+          <!-- 2. Capacity Insights, Learning Engagement & Shortcuts Right After 6 Cards -->
+          <div class="highlights-row" aria-label="Capacity insights, learning engagement, and shortcuts">
+            <section class="widget-card widget-enrollment">
+              <div class="widget-heading">
+                <div>
+                  <span class="eyebrow">CAPACITY INSIGHTS</span>
+                  <h2>Batch enrollment</h2>
+                  <p>Registered participants against capacity</p>
+                </div>
+                <span class="widget-icon icon-peach" aria-hidden="true">&#128200;</span>
+              </div>
+              <div id="dashboard-enrollment-chart" class="chart-area"></div>
+            </section>
+
+            <section class="widget-card widget-attendance-chart">
+              <div class="widget-heading">
+                <div>
+                  <span class="eyebrow">LEARNING ENGAGEMENT</span>
+                  <h2>Attendance overview</h2>
+                  <p>From saved session records</p>
+                </div>
+                <span class="widget-icon icon-mint" aria-hidden="true">&#9685;</span>
+              </div>
+              <div id="dashboard-attendance-chart" class="attendance-chart-area"></div>
+            </section>
+
+            <section class="widget-card widget-quick-actions">
+              <div class="widget-heading">
+                <div>
+                  <span class="eyebrow">SHORTCUTS</span>
+                  <h2>Quick actions</h2>
+                  <p>Common training operations</p>
+                </div>
+                <span class="widget-icon icon-lilac" aria-hidden="true">&#9889;</span>
+              </div>
+              <div class="quick-action-grid">
+                <button class="quick-action action-blue" id="widget-create-batch" type="button">
+                  <span>+</span>
+                  <b>Create batch</b>
+                </button>
+                <button class="quick-action action-peach" id="widget-add-participant" type="button">
+                  <span>+</span>
+                  <b>Add participant</b>
+                </button>
+                <button class="quick-action action-mint" id="widget-record-attendance" type="button">
+                  <span>&#10003;</span>
+                  <b>Record attendance</b>
+                </button>
+                <button class="quick-action action-lilac" data-jump="summaries" type="button">
+                  <span>&#8599;</span>
+                  <b>View reports</b>
+                </button>
+              </div>
+            </section>
+          </div>
+
+          <!-- 3. Visual Pie & Bar Charts -->
+          <section class="viz-grid" aria-label="Batch analytics charts">
+            <article class="viz-card">
+              <div class="viz-header">
+                <h2>Batch Status </h2>
+                <span>Active, upcoming &amp; completed</span>
+              </div>
+              <div id="dashboard-status-pie"></div>
+            </article>
+
+            <article class="viz-card">
+              <div class="viz-header">
+                <h2>Batch Enrollment </h2>
+                <span>Seat fill percentage per batch</span>
+              </div>
+              <div id="dashboard-enrollment-bar-graph"></div>
+            </article>
+          </section>
+
+          <!-- 4. Calendar & Trainer Availability Bento Row -->
+          <div class="bento-secondary-grid" aria-label="Schedule and trainer overview">
+            <section class="widget-card widget-calendar">
+              <div class="widget-heading">
+                <div>
+                  <span class="eyebrow">SCHEDULE OVERVIEW</span>
+                  <h2>Training calendar</h2>
+                  <p>Batch timelines for the current week</p>
+                </div>
+                <span class="widget-icon icon-blue" aria-hidden="true">&#128197;</span>
+              </div>
+              <div id="dashboard-calendar" class="calendar-widget"></div>
+            </section>
+
+            <section class="widget-card widget-trainers">
+              <div class="widget-heading">
+                <div>
+                  <span class="eyebrow">PEOPLE</span>
+                  <h2>Trainer availability</h2>
+                  <p>Based on current batch assignments</p>
+                </div>
+                <span class="widget-icon icon-lilac" aria-hidden="true">&#128100;</span>
+              </div>
+              <div id="dashboard-trainers" class="trainer-widget"></div>
+            </section>
+          </div>
+
+          <!-- 5. Detailed Batch & Attendance Panels -->
+          <div class="dashboard-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Active &amp; Upcoming Batches</h2>
+                <button class="link-btn" data-jump="batches" type="button">View All &rarr;</button>
+              </div>
+              <div class="panel-body" id="dashboard-batches-list"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Batch Attendance Snapshot</h2>
+                <button class="link-btn" data-jump="summaries" type="button">Full Report &rarr;</button>
+              </div>
+              <div class="panel-body" id="dashboard-attendance-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: TRAINING BATCHES -->
+        <section class="view-section" id="view-batches">
+          <div class="toolbar">
+            <div class="filter-pills" role="tablist" aria-label="Filter batches by status">
+              <button class="pill active" data-batch-filter="all" type="button">All</button>
+              <button class="pill" data-batch-filter="active" type="button">Active</button>
+              <button class="pill" data-batch-filter="upcoming" type="button">Upcoming</button>
+              <button class="pill" data-batch-filter="completed" type="button">Completed</button>
+            </div>
+            <div class="toolbar-right">
+              <input type="search" id="batch-search" class="input search-input" placeholder="Search batch ID, course, or trainer..." aria-label="Search batches" />
+              <button class="btn btn-primary" id="open-batch-modal-btn" type="button">+ New Batch</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Batch ID</th>
+                    <th>Course &amp; Trainer</th>
+                    <th>Schedule</th>
+                    <th>Status</th>
+                    <th>Enrollment / Capacity</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="batches-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: PARTICIPANTS & ALLOCATION -->
+        <section class="view-section" id="view-participants">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <input type="search" id="participant-search" class="input search-input" placeholder="Search participant ID, name, email, or client..." aria-label="Search participants" />
+              <select id="participant-batch-filter" class="input select-input" aria-label="Filter participants by batch">
+                <option value="all">All Batches</option>
+              </select>
+            </div>
+            <div class="toolbar-right">
+              <button class="btn btn-secondary" id="open-allocation-modal-btn" type="button">Allocate to Batch</button>
+              <button class="btn btn-primary" id="open-participant-modal-btn" type="button">+ Register Participant</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Participant ID</th>
+                    <th>Trainee Details</th>
+                    <th>Corporate Client</th>
+                    <th>Allocated Batches</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="participants-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: ATTENDANCE TRACKING -->
+        <section class="view-section" id="view-attendance">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Record Session Attendance</h2>
+              <div class="inline-actions">
+                <button class="btn btn-secondary btn-sm" id="mark-all-present-btn" type="button">Mark All Present</button>
+                <button class="btn btn-primary btn-sm" id="save-attendance-btn" type="button">Save Attendance</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="attendance-controls">
+                <div class="form-group">
+                  <label for="att-batch-select">Select Training Batch</label>
+                  <select id="att-batch-select" class="input"></select>
+                </div>
+                <div class="form-group">
+                  <label for="att-date-input">Session Date</label>
+                  <input type="date" id="att-date-input" class="input" />
+                </div>
+                <div class="form-group">
+                  <label>Batch Schedule</label>
+                  <div class="readonly-pill" id="att-batch-meta">Select a batch</div>
+                </div>
+              </div>
+              <div class="form-error" id="attendance-error" role="alert"></div>
+
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Participant ID</th>
+                      <th>Name</th>
+                      <th>Client</th>
+                      <th>Attendance Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="attendance-roster-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel mt-20">
+            <div class="panel-header">
+              <h2>Recorded Sessions History</h2>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Session Date</th>
+                    <th>Batch</th>
+                    <th>Present</th>
+                    <th>Late</th>
+                    <th>Absent</th>
+                    <th>Rate</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="attendance-history-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: BATCH-WISE ATTENDANCE SUMMARIES -->
+        <section class="view-section" id="view-summaries">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Batch-Wise Attendance Summary</h2>
+              <span class="muted-text">Present &amp; Late count toward attended sessions</span>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Batch ID</th>
+                    <th>Course &amp; Trainer</th>
+                    <th>Status</th>
+                    <th>Enrolled</th>
+                    <th>Sessions</th>
+                    <th>Present / Late / Absent</th>
+                    <th>Attendance Rate</th>
+                    <th class="text-right">Details</th>
+                  </tr>
+                </thead>
+                <tbody id="summaries-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL 1: CREATE / EDIT TRAINING BATCH -->
+  <div class="modal-overlay" id="batch-modal" role="dialog" aria-modal="true" aria-labelledby="batch-modal-title" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="batch-modal-title">Create Training Batch</h2>
+        <button class="icon-btn" data-close-modal="batch-modal" aria-label="Close modal" type="button">&times;</button>
+      </div>
+      <form id="batch-form" novalidate>
+        <input type="hidden" id="batch-edit-id" />
+        <div class="modal-body">
+          <div class="form-error" id="batch-form-error" role="alert"></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="batch-id">Batch ID (Auto-Generated)</label>
+              <input type="text" id="batch-id" class="input" readonly />
+            </div>
+            <div class="form-group">
+              <label for="batch-capacity">Batch Capacity <span class="req">*</span></label>
+              <input type="number" id="batch-capacity" class="input" min="1" max="500" placeholder="e.g., 25" required />
+            </div>
+            <div class="form-group span-2">
+              <label for="batch-course">Course Name <span class="req">*</span></label>
+              <input type="text" id="batch-course" class="input" placeholder="e.g., Azure Cloud & Terraform DevOps" required />
+            </div>
+            <div class="form-group span-2">
+              <label for="batch-trainer">Assigned Trainer Name <span class="req">*</span></label>
+              <input type="text" id="batch-trainer" class="input" placeholder="e.g., Priya Nair" required />
+            </div>
+            <div class="form-group">
+              <label for="batch-start">Start Date <span class="req">*</span></label>
+              <input type="date" id="batch-start" class="input" required />
+            </div>
+            <div class="form-group">
+              <label for="batch-end">End Date <span class="req">*</span></label>
+              <input type="date" id="batch-end" class="input" required />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="batch-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="batch-submit-btn">Save Batch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: REGISTER / EDIT PARTICIPANT -->
+  <div class="modal-overlay" id="participant-modal" role="dialog" aria-modal="true" aria-labelledby="participant-modal-title" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="participant-modal-title">Register Participant</h2>
+        <button class="icon-btn" data-close-modal="participant-modal" aria-label="Close modal" type="button">&times;</button>
+      </div>
+      <form id="participant-form" novalidate>
+        <input type="hidden" id="participant-edit-id" />
+        <div class="modal-body">
+          <div class="form-error" id="participant-form-error" role="alert"></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="participant-id">Participant ID (Auto-Generated)</label>
+              <input type="text" id="participant-id" class="input" readonly />
+            </div>
+            <div class="form-group">
+              <label for="participant-org">Corporate Client / Dept <span class="req">*</span></label>
+              <input type="text" id="participant-org" class="input" placeholder="e.g., FinCore Technologies" required />
+            </div>
+            <div class="form-group span-2">
+              <label for="participant-name">Full Name <span class="req">*</span></label>
+              <input type="text" id="participant-name" class="input" placeholder="e.g., Arjun Mehta" required />
+            </div>
+            <div class="form-group span-2">
+              <label for="participant-email">Corporate Email <span class="req">*</span></label>
+              <input type="email" id="participant-email" class="input" placeholder="e.g., arjun.mehta@fincore.in" required />
+            </div>
+            <div class="form-group span-2" id="participant-initial-batch-wrap">
+              <label for="participant-batch">Assign to Batch (Optional)</label>
+              <select id="participant-batch" class="input">
+                <option value="">Do not assign yet</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="participant-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="participant-submit-btn">Register Participant</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ALLOCATE PARTICIPANTS TO BATCH -->
+  <div class="modal-overlay" id="allocation-modal" role="dialog" aria-modal="true" aria-labelledby="allocation-modal-title" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="allocation-modal-title">Manage Batch Allocation</h2>
+        <button class="icon-btn" data-close-modal="allocation-modal" aria-label="Close modal" type="button">&times;</button>
+      </div>
+      <form id="allocation-form" novalidate>
+        <div class="modal-body">
+          <div class="form-error" id="alloc-form-error" role="alert"></div>
+          <div class="form-group">
+            <label for="alloc-batch-select">Training Batch <span class="req">*</span></label>
+            <select id="alloc-batch-select" class="input"></select>
+          </div>
+          <div class="form-group mt-12">
+            <label for="alloc-participant-select">Add Participant to Batch <span class="req">*</span></label>
+            <div class="inline-row">
+              <select id="alloc-participant-select" class="input"></select>
+              <button type="submit" class="btn btn-primary">Allocate</button>
+            </div>
+          </div>
+
+          <div class="mt-16">
+            <div class="section-mini-header">
+              <span>Currently Enrolled</span>
+              <span id="alloc-capacity-badge" class="badge badge-neutral">0 / 0</span>
+            </div>
+            <ul class="enrolled-list" id="alloc-current-list"></ul>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="allocation-modal">Done</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: BATCH PARTICIPANT BREAKDOWN -->
+  <div class="modal-overlay" id="breakdown-modal" role="dialog" aria-modal="true" aria-labelledby="breakdown-title" hidden>
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="breakdown-title">Participant Attendance Breakdown</h2>
+        <button class="icon-btn" data-close-modal="breakdown-modal" aria-label="Close modal" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Participant ID</th>
+                <th>Name</th>
+                <th>Client</th>
+                <th>Present</th>
+                <th>Late</th>
+                <th>Absent</th>
+                <th>Attendance %</th>
+              </tr>
+            </thead>
+            <tbody id="breakdown-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="breakdown-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: CONFIRMATION DIALOG -->
+  <div class="modal-overlay" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="confirm-title">Confirm Action</h2>
+        <button class="icon-btn" id="confirm-close-btn" aria-label="Close modal" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message">Are you sure you want to proceed?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="confirm-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok-btn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+</body>
+</html>

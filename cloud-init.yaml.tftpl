@@ -1,0 +1,41 @@
+#cloud-config
+
+package_update: true
+
+packages:
+  - apache2
+  - nginx
+
+runcmd:
+  # Configure Apache to listen on port 8080
+  - sed -i 's/Listen 80/Listen 8080/' /etc/apache2/ports.conf
+  - sed -i 's/<VirtualHost \*:80>/<VirtualHost *:8080>/' /etc/apache2/sites-available/000-default.conf
+
+  # Start Apache
+  - systemctl enable apache2
+  - systemctl restart apache2
+
+  # Configure Nginx as a reverse proxy
+  - rm -f /etc/nginx/sites-enabled/default
+
+  - |
+    cat > /etc/nginx/sites-available/default <<'EOF'
+    server {
+        listen 80;
+        server_name _;
+
+        location / {
+            proxy_pass http://127.0.0.1:8080;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+        }
+    }
+    EOF
+
+  # Enable and start Nginx
+  - ln -sf /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default
+  - nginx -t
+  - systemctl enable nginx
+  - systemctl restart nginx
+
+final_message: "Apache and Nginx setup completed successfully."
