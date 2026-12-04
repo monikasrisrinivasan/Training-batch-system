@@ -35,7 +35,7 @@ jobs:
           host: ${{ secrets.AZURE_VM_HOST }}
           username: ${{ secrets.AZURE_VM_USERNAME }}
           key: ${{ secrets.AZURE_VM_SSH_KEY }}
-          port: 22
+          port: ${{ secrets.AZURE_VM_PORT }}
           script: |
             rm -rf /tmp/tbms_upload
             mkdir -p /tmp/tbms_upload
@@ -46,7 +46,7 @@ jobs:
           host: ${{ secrets.AZURE_VM_HOST }}
           username: ${{ secrets.AZURE_VM_USERNAME }}
           key: ${{ secrets.AZURE_VM_SSH_KEY }}
-          port: 22
+          port: ${{ secrets.AZURE_VM_PORT }}
           source: "release.tar.gz"
           target: "/tmp/tbms_upload"
  
@@ -56,7 +56,7 @@ jobs:
           host: ${{ secrets.AZURE_VM_HOST }}
           username: ${{ secrets.AZURE_VM_USERNAME }}
           key: ${{ secrets.AZURE_VM_SSH_KEY }}          
-          port: 22
+          port: ${{ secrets.AZURE_VM_PORT }}
           script: |
             set -e
  
