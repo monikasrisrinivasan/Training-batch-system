@@ -1,20 +1,42 @@
-name: Training Batch Management System CI/CD 
- 
+name: Training Batch Management System CI/CD
+
 on:
   push:
     branches:
       - main
   workflow_dispatch:
- 
+
 jobs:
-  deploy:
-    name: Deploy website to Azure VM
+  test:
+    name: Run Automated Tests
     runs-on: ubuntu-latest
- 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
- 
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Verify website folder
+        run: |
+          test -f website/index.html
+          test -f website/style.css
+          test -f website/script.js
+
+      - name: Run unit and persistence tests
+        run: npm test
+
+  deploy:
+    name: Deploy website to Azure VM
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Verify website folder
         run: |
           echo "Repository contents:"
@@ -22,13 +44,13 @@ jobs:
           echo "Website contents:"
           ls -la website
           test -f website/index.html
- 
+
       - name: Create release archive
         run: |
           tar -czf release.tar.gz -C website .
           ls -lh release.tar.gz
           tar -tzf release.tar.gz | head
- 
+
       - name: Prepare upload directory on VM
         uses: appleboy/ssh-action@v1.2.0
         with:
@@ -39,7 +61,7 @@ jobs:
           script: |
             rm -rf /tmp/tbms_upload
             mkdir -p /tmp/tbms_upload
- 
+
       - name: Upload release archive
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -49,37 +71,37 @@ jobs:
           port: ${{ secrets.AZURE_VM_PORT }}
           source: "release.tar.gz"
           target: "/tmp/tbms_upload"
- 
+
       - name: Verify and deploy release
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.AZURE_VM_HOST }}
           username: ${{ secrets.AZURE_VM_USERNAME }}
-          key: ${{ secrets.AZURE_VM_SSH_KEY }}          
+          key: ${{ secrets.AZURE_VM_SSH_KEY }}
           port: ${{ secrets.AZURE_VM_PORT }}
           script: |
             set -e
- 
+
             echo "Files uploaded to VM:"
             ls -la /tmp/tbms_upload
- 
+
             if [ ! -f /tmp/tbms_upload/release.tar.gz ]; then
               echo "ERROR: release.tar.gz was not found"
               find /tmp/tbms_upload -maxdepth 3 -type f -print
               exit 1
             fi
- 
+
             tar -tzf /tmp/tbms_upload/release.tar.gz >/dev/null
- 
+
             sudo mkdir -p /var/www/html
             sudo rm -rf /var/www/html/*
             sudo tar -xzf /tmp/tbms_upload/release.tar.gz -C /var/www/html
             sudo chown -R www-data:www-data /var/www/html
- 
+
             sudo nginx -t
             sudo systemctl restart nginx
- 
+
             echo "Deployment completed successfully"
             ls -la /var/www/html
- 
+
             rm -rf /tmp/tbms_upload
