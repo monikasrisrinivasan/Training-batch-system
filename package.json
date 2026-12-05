@@ -1,0 +1,17 @@
+{
+  "name": "trainee-batch-management-system",
+  "version": "1.0.0",
+  "description": "ITTechGenie Trainee Batch Management System Tests",
+  "main": "script.js",
+  "scripts": {
+    "test": "jest"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "jsdom": "^24.1.0"
+  },
+  "jest": {
+    "testEnvironment": "jsdom"
+  }
+}
