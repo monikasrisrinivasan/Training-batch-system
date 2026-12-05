@@ -1,0 +1,150 @@
+/* Attendance Summary Enhancement — isolated add-on styles */
+.attendance-risk-panel {
+  margin-top: 20px;
+  overflow: hidden;
+}
+.attendance-risk-heading {
+  align-items: flex-start;
+  gap: 16px;
+}
+.attendance-risk-heading h2 {
+  margin-bottom: 4px;
+}
+.attendance-risk-threshold-label {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #fff0f4;
+  color: #a83e5a;
+  font-size: .82rem;
+  font-weight: 650;
+}
+.attendance-risk-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  gap: 14px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border, #e7e2f0);
+}
+.attendance-risk-controls .form-group {
+  min-width: 0;
+}
+.attendance-risk-controls label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: .82rem;
+  font-weight: 650;
+  color: var(--text-secondary, #485474);
+}
+.attendance-risk-controls .input {
+  width: 100%;
+  min-width: 0;
+}
+.attendance-risk-controls small {
+  display: block;
+  margin-top: 5px;
+  color: var(--text-muted, #76819c);
+  font-size: .73rem;
+}
+.attendance-risk-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 20px;
+}
+.attendance-risk-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--border, #e7e2f0);
+  border-radius: 14px;
+  background: #f8fbff;
+}
+.attendance-risk-metric span {
+  color: var(--text-muted, #76819c);
+  font-size: .77rem;
+  font-weight: 600;
+}
+.attendance-risk-metric strong {
+  color: var(--text, #1f2a48);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+.risk-metric-low {
+  background: #fff5f6;
+  border-color: #f3cbd4;
+}
+.risk-metric-low strong,
+.risk-rate-low {
+  color: #b84863 !important;
+}
+.risk-metric-ok {
+  background: #f1fbf6;
+  border-color: #c9ead9;
+}
+.risk-metric-ok strong,
+.risk-rate-ok {
+  color: #1f8665 !important;
+}
+.attendance-risk-table {
+  min-width: 850px;
+}
+.attendance-risk-low-row {
+  background: #fff7f8;
+}
+.attendance-risk-low-row td:first-child {
+  box-shadow: inset 3px 0 0 #dc6884;
+}
+.risk-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.risk-status-low {
+  color: #a83e5a;
+  background: #ffe8ee;
+}
+.risk-status-ok {
+  color: #187454;
+  background: #e4f7ed;
+}
+.risk-status-none {
+  color: #64708a;
+  background: #eef1f6;
+}
+.attendance-risk-footnote {
+  padding: 0 20px 18px;
+  color: var(--text-muted, #76819c);
+  font-size: .76rem;
+}
+@media (max-width: 1000px) {
+  .attendance-risk-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .attendance-risk-heading {
+    flex-direction: column;
+  }
+  .attendance-risk-controls,
+  .attendance-risk-metrics {
+    grid-template-columns: 1fr 1fr;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .attendance-risk-footnote {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+@media (max-width: 380px) {
+  .attendance-risk-controls,
+  .attendance-risk-metrics {
+    grid-template-columns: 1fr;
+  }
+}
